@@ -1,0 +1,8 @@
+Unmodified btop theme collection from https://github.com/aristocratos/btop
+Revision: fd1d2920e5442045f89b8991cca4c3c503ff48f6
+Retrieved: 2026-11-01
+Copyright: btop contributors and the individual theme authors credited in theme files.
+Distributed under the upstream Apache License 2.0 (see LICENSE).
+AnyTop is an independent Rust implementation, not an official btop release.
+default.theme transcribes the built-in Default_theme palette from src/btop_theme.cpp
+at the same revision into the standard theme file format.

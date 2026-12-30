@@ -1,0 +1,34 @@
+{
+  "description": "status.json with progress, metrics and workers, as reporter.py writes it",
+  "panels": "cpu,mem,net,proc,disks,gpu",
+  "sources": [
+    {
+      "type": "json",
+      "path": "status.json"
+    }
+  ],
+  "fields": {
+    "done": "done",
+    "total": "total",
+    "initial": "initial",
+    "state": "state",
+    "updated": "updated",
+    "started": "started",
+    "pid": "pid",
+    "host": "host",
+    "message": "message",
+    "unit": "unit"
+  },
+  "metrics_from": "metrics",
+  "history_from": "history",
+  "tables": [
+    {
+      "title": "Workers",
+      "field": "workers",
+      "optional": true
+    }
+  ],
+  "unit": "items",
+  "stale_seconds": 300,
+  "refresh_seconds": 2
+}

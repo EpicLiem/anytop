@@ -1,0 +1,23 @@
+[package]
+name = "anytop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A system monitor and programmable terminal dashboard"
+license = "Apache-2.0"
+repository = "https://github.com/EpicLiem/anytop"
+readme = "README.md"
+keywords = ["tui", "monitor", "dashboard", "btop", "terminal"]
+categories = ["command-line-utilities", "visualization"]
+exclude = [".github", "assets/*.png", "tests/*.py"]
+
+[dependencies]
+chrono = "0.4.46"
+clap = { version = "4.6", features = ["derive"] }
+crossterm = "0.29"
+nvml-wrapper = "0.13"
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.38"
+unicode-width = "0.2"

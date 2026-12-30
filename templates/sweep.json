@@ -1,0 +1,54 @@
+{
+  "description": "status.json with a list of trials, ranked by score",
+  "panels": "cpu,mem,net,proc,disks,gpu",
+  "sources": [
+    {
+      "type": "json",
+      "path": "status.json"
+    }
+  ],
+  "fields": {
+    "done": "done",
+    "total": "total",
+    "initial": "initial",
+    "state": "state",
+    "updated": "updated",
+    "started": "started",
+    "pid": "pid",
+    "host": "host",
+    "message": "message",
+    "unit": "unit"
+  },
+  "tables": [
+    {
+      "title": "Trials",
+      "field": "trials",
+      "sort": "-score",
+      "columns": [
+        {
+          "field": "name",
+          "label": "Trial"
+        },
+        {
+          "field": "score",
+          "label": "Score"
+        },
+        {
+          "field": "step",
+          "of": "steps",
+          "label": "Progress",
+          "meter": true
+        },
+        {
+          "field": "state",
+          "label": "State"
+        }
+      ]
+    }
+  ],
+  "metrics_from": "metrics",
+  "history_from": "history",
+  "unit": "trials",
+  "stale_seconds": 300,
+  "refresh_seconds": 2
+}

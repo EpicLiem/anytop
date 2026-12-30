@@ -1,0 +1,42 @@
+{
+  "description": "The same status.json on another machine, read over ssh",
+  "panels": "none",
+  "sources": [
+    {
+      "type": "command",
+      "argv": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=5",
+        "REPLACE_HOST",
+        "cat",
+        "REPLACE_RUN_DIR/status.json"
+      ],
+      "timeout_seconds": 15
+    }
+  ],
+  "fields": {
+    "done": "done",
+    "total": "total",
+    "initial": "initial",
+    "state": "state",
+    "updated": "updated",
+    "started": "started",
+    "message": "message",
+    "unit": "unit"
+  },
+  "metrics_from": "metrics",
+  "history_from": "history",
+  "tables": [
+    {
+      "title": "Workers",
+      "field": "workers",
+      "optional": true
+    }
+  ],
+  "unit": "items",
+  "stale_seconds": 300,
+  "refresh_seconds": 10
+}

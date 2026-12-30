@@ -1,0 +1,46 @@
+{
+  "description": "metrics.jsonl that a training loop appends to",
+  "panels": "cpu,mem,net,proc,disks,gpu",
+  "sources": [
+    {
+      "type": "jsonl",
+      "path": "metrics.jsonl"
+    }
+  ],
+  "fields": {
+    "done": "step",
+    "total": "total_steps",
+    "updated": "time"
+  },
+  "metrics": [
+    {
+      "field": "loss",
+      "label": "Loss"
+    },
+    {
+      "field": "val_loss",
+      "label": "Validation loss",
+      "optional": true
+    },
+    {
+      "field": "lr",
+      "label": "Learning rate",
+      "optional": true
+    },
+    {
+      "field": "grad_norm",
+      "label": "Gradient norm",
+      "optional": true
+    }
+  ],
+  "facts": [
+    {
+      "field": "epoch",
+      "label": "Epoch"
+    }
+  ],
+  "unit": "steps",
+  "stale_seconds": 300,
+  "rate_window_seconds": 600,
+  "refresh_seconds": 2
+}

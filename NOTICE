@@ -1,0 +1,18 @@
+AnyTop
+
+The terminal rendering implementation in src/renderer.rs is adapted from btop's
+src/btop_draw.cpp, src/btop_tools.cpp, and src/btop_menu.cpp, copyright (c) 2021–2024 Aristocratos
+and btop contributors, licensed under Apache License 2.0.
+Reference version: v1.3.0, commit 69ba0a67aef4bbb8f9c9e8e3a2d98bdee63f9290.
+Source: https://github.com/aristocratos/btop/tree/v1.3.0
+
+Modifications: reimplemented in Rust using Ratatui; immediate-mode buffered
+rendering; integration with sysinfo, NVML, and programmable telemetry panels.
+The JSON visual fixtures were captured from btop 1.3.0 and contain static UI
+characters and attributes only.
+
+Menu lettering, layout, banner, and assets/menu_options.json descriptions are
+adapted from the same reference; option handling and help text were adjusted
+for AnyTop capabilities. The menu banner was replaced with AnyTop lettering.
+
+The bundled themes use a separately pinned upstream revision; see themes/NOTICE.

@@ -1,0 +1,47 @@
+{
+  "description": "Any command started with `anytop run`: state, progress and its log",
+  "panels": "cpu,mem,net,proc,disks,gpu",
+  "sources": [
+    {
+      "type": "json",
+      "path": "status.json"
+    },
+    {
+      "type": "log",
+      "path": "run.log",
+      "patterns": [
+        "(?i)\\bprogress[ :=]+(?P<done>\\d+)\\s*/\\s*(?P<total>\\d+)",
+        "\\d+%\\|.*?\\|\\s*(?P<done>\\d+)/(?P<total>\\d+)",
+        "^\\s*\\[\\s*(?P<done>\\d+)\\s*/\\s*(?P<total>\\d+)\\]",
+        "(?i)\\bloss[ :=]+(?P<loss>[-+]?\\d*\\.?\\d+(?:e[-+]?\\d+)?)"
+      ],
+      "key_values": true
+    }
+  ],
+  "fields": {
+    "done": "done",
+    "total": "total",
+    "state": "state",
+    "started": "started",
+    "updated": "updated",
+    "pid": "pid",
+    "host": "host"
+  },
+  "metrics": [
+    {
+      "field": "loss",
+      "label": "Loss",
+      "optional": true
+    }
+  ],
+  "metrics_from": "values",
+  "facts": [
+    {
+      "field": "exit_code",
+      "label": "Exit code"
+    }
+  ],
+  "unit": "items",
+  "stale_seconds": 300,
+  "refresh_seconds": 2
+}

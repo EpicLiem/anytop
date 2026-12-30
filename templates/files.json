@@ -1,0 +1,24 @@
+{
+  "description": "A folder that fills with output files; add --total for an ETA",
+  "panels": "cpu,mem,net,proc,disks,gpu",
+  "sources": [
+    {
+      "type": "files",
+      "glob": "**/*"
+    }
+  ],
+  "fields": {
+    "done": "files"
+  },
+  "metrics": [
+    {
+      "field": "mebibytes",
+      "label": "Output size",
+      "unit": "MiB"
+    }
+  ],
+  "unit": "files",
+  "stale_seconds": 300,
+  "rate_window_seconds": 1800,
+  "refresh_seconds": 10
+}

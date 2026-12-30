@@ -1,0 +1,22 @@
+name: Rust
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --all-targets
+      - run: cargo test --locked --doc
+      - run: cargo build --locked --bins --examples
+      - run: python3 tests/terminal_smoke.py target/debug/anytop target/debug/examples/progress
+      - run: python3 tests/test_anytop_watch.py
+        env:
+          ANYTOP_BIN: target/debug/anytop

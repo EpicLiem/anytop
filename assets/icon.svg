@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>AnyTop</title>
+  <g transform="translate(32 32) rotate(12) scale(1.12) translate(-32 -32)">
+    <path d="M28 8a4 4 0 0 1 8 0v13h-8z" fill="#f0525f"/>
+    <path d="M12.5 17h39a6 6 0 0 1 0 12h-39a6 6 0 0 1 0-12z" fill="#f0525f"/>
+    <path d="M12.7 32.5h38.6L43 43.5H21z" fill="#f5a83c"/>
+    <path d="M23.3 47h17.4L33.5 57.5a1.9 1.9 0 0 1-3 0z" fill="#3fb87f"/>
+  </g>
+</svg>
