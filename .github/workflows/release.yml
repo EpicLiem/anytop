@@ -1,0 +1,101 @@
+name: Release
+# A new version in Cargo.toml on main is tested, then published to crates.io, GitHub and Homebrew.
+# Every step skips what is already published, so a failed or manual run is safe to repeat.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[0].version')
+          tagged=$(git ls-remote origin "refs/tags/v$version")
+          release=$([ "$MANUAL" = true ] || [ -z "$tagged" ] && echo true || echo false)
+          printf 'version=%s\nrelease=%s\n' "$version" "$release" | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write # Lets crates.io verify this workflow, so no token is stored.
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          code=$(curl -sS --retry 3 -A "anytop release" -o /dev/null -w '%{http_code}' "https://crates.io/api/v1/crates/anytop/$VERSION")
+          case $code in
+            200) echo "$VERSION is already on crates.io" ;;
+            404) cargo publish --locked ;;
+            *) echo "crates.io answered $code"; exit 1 ;;
+          esac
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" >/dev/null 2>&1 ||
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "AnyTop $VERSION" --generate-notes
+
+  homebrew:
+    needs: [version, publish]
+    runs-on: macos-latest
+    environment: release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Update the formula
+        run: |
+          brew tap epicliem/tap
+          cd "$(brew --repository epicliem/tap)"
+          url="https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/v$VERSION.tar.gz"
+          curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/source.tar.gz" "$url"
+          sha=$(shasum -a 256 "$RUNNER_TEMP/source.tar.gz" | cut -d' ' -f1)
+          sed -i '' "s|^  url .*|  url \"$url\"|; s|^  sha256 .*|  sha256 \"$sha\"|" Formula/anytop.rb
+          grep -q "$sha" Formula/anytop.rb
+          git diff
+      - name: Install and test it
+        run: |
+          brew install --build-from-source epicliem/tap/anytop
+          brew test epicliem/tap/anytop
+      - name: Push the formula
+        env:
+          TAP_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
+        run: |
+          cd "$(brew --repository epicliem/tap)"
+          key="$RUNNER_TEMP/tap_key"
+          (umask 077 && printf '%s\n' "$TAP_KEY" > "$key")
+          mkdir -p ~/.ssh
+          curl -sSf --retry 3 https://api.github.com/meta | jq -er '.ssh_keys[] | "github.com " + .' > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit -qam "Update anytop to $VERSION"
+          git push git@github.com:EpicLiem/homebrew-tap.git HEAD:main
+          rm -f "$key"

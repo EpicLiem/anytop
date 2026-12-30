@@ -60,3 +60,14 @@ Only regenerate fixtures when deliberately updating the reference.
 explicit `--write-fixtures` flag to overwrite them. Review the diff for
 static UI cells only. Keep hostnames, process data, commands and live
 measurements out of the fixtures.
+
+## Release
+
+1. Raise `version` in `Cargo.toml` and run `cargo check` to update `Cargo.lock`.
+2. Merge both files into `main`.
+
+The [release workflow](.github/workflows/release.yml) runs the tests, publishes to
+crates.io, creates the tag and GitHub release, then builds, tests and pushes the
+[Homebrew formula](https://github.com/EpicLiem/homebrew-tap). If a step fails, fix
+the cause and rerun the failed jobs. Published steps are skipped.
+A crates.io version can't be replaced, so a broken release needs a new number.
